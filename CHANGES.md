@@ -28,6 +28,11 @@ description indicates whether it is SOURCE-COMPATIBLE, BINARY-COMPATIBLE, or BRE
 
 ### Changes
 
+* Added the `seL4_TCBFlag_posixSyscalls` TCB flag. When set with `seL4_TCB_SetFlags`, every system call issued by the
+  thread is delivered to its fault endpoint as an `seL4_Fault_UnknownSyscall` fault instead of being dispatched by the
+  kernel. The ABI-native syscall number is carried in the fault message (x8 on AArch64, r7 on AArch32, a7 on RISC-V,
+  rax on x86). This allows an unprivileged userspace personality to implement a foreign syscall ABI, such as POSIX,
+  without giving the calling thread any seL4 capabilities.
 
 ### Upgrade Notes
 ---
