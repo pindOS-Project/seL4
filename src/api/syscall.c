@@ -267,6 +267,24 @@ exception_t handleUnknownSyscall(word_t w)
     return EXCEPTION_NONE;
 }
 
+/* A thread in POSIX mode has every system call routed here. Unlike
+ * handleUnknownSyscall(), no seL4-specific syscall is interpreted: the
+ * syscall number is handed to the userspace personality verbatim. The thread
+ * stays blocked in the fault until the personality resumes it, which is what
+ * makes blocking POSIX calls and signal injection work. */
+exception_t handlePosixSyscall(word_t syscallNumber)
+{
+    MCS_DO_IF_BUDGET({
+        current_fault = seL4_Fault_UnknownSyscall_new(syscallNumber);
+        handleFault(NODE_STATE(ksCurThread));
+    })
+
+    schedule();
+    activateThread();
+
+    return EXCEPTION_NONE;
+}
+
 exception_t handleUserLevelFault(word_t w_a, word_t w_b)
 {
     MCS_DO_IF_BUDGET({

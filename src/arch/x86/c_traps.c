@@ -97,6 +97,16 @@ void VISIBLE NORETURN c_handle_interrupt(int irq, int syscall)
 void NORETURN slowpath(syscall_t syscall)
 {
 
+    if (unlikely(tcbInPosixMode(NODE_STATE(ksCurThread)))) {
+#ifdef TRACK_KERNEL_ENTRIES
+        ksKernelEntry.path = Entry_UnknownSyscall;
+        ksKernelEntry.word = syscall;
+#endif /* TRACK_KERNEL_ENTRIES */
+        handlePosixSyscall(getPosixSyscallNumber());
+        restore_user_context();
+        UNREACHABLE();
+    }
+
 #ifdef CONFIG_VTX
     if (syscall == SysVMEnter && NODE_STATE(ksCurThread)->tcbArch.tcbVCPU) {
         vcpu_update_state_sysvmenter(NODE_STATE(ksCurThread)->tcbArch.tcbVCPU);
@@ -165,6 +175,16 @@ void VISIBLE NORETURN c_handle_syscall(word_t cptr, word_t msgInfo, syscall_t sy
     benchmark_debug_syscall_start(cptr, msgInfo, syscall);
     ksKernelEntry.is_fastpath = 1;
 #endif /* TRACK_KERNEL_ENTRIES */
+
+    if (unlikely(tcbInPosixMode(NODE_STATE(ksCurThread)))) {
+#ifdef TRACK_KERNEL_ENTRIES
+        ksKernelEntry.path = Entry_UnknownSyscall;
+        ksKernelEntry.word = syscall;
+#endif /* TRACK_KERNEL_ENTRIES */
+        handlePosixSyscall(getPosixSyscallNumber());
+        restore_user_context();
+        UNREACHABLE();
+    }
 
 #ifdef CONFIG_FASTPATH
     if (syscall == (syscall_t)SysCall) {
