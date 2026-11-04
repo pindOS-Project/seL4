@@ -73,12 +73,17 @@ typedef enum {
 typedef enum {
     seL4_TCBFlag_NoFlag = 0x0,
     seL4_TCBFlag_fpuDisabled = 0x1,
+    /* Route every system call issued by this thread to its fault endpoint
+     * instead of interpreting it as an seL4 system call. This allows a
+     * userspace POSIX personality to implement a foreign syscall ABI. */
+    seL4_TCBFlag_posixSyscalls = 0x2,
 
     SEL4_FORCE_LONG_ENUM(seL4_TCBFlag),
     seL4_TCBFlag_MASK = seL4_TCBFlag_NoFlag
 #ifdef CONFIG_HAVE_FPU
                         | seL4_TCBFlag_fpuDisabled
 #endif
+                        | seL4_TCBFlag_posixSyscalls
 } seL4_TCBFlag;
 
 #endif /* !__ASSEMBLER__ */

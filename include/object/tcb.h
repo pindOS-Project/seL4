@@ -25,6 +25,14 @@ struct tcb_queue {
 };
 typedef struct tcb_queue tcb_queue_t;
 
+/* Whether this thread has opted into the userspace POSIX syscall personality.
+ * When set, all system calls are forwarded to the thread's fault endpoint
+ * instead of being dispatched by the kernel. */
+static inline bool_t PURE tcbInPosixMode(tcb_t *tcb)
+{
+    return (tcb->tcbFlags & seL4_TCBFlag_posixSyscalls) != 0;
+}
+
 static inline unsigned int setMR(tcb_t *receiver, word_t *receiveIPCBuffer,
                                  unsigned int offset, word_t reg)
 {
