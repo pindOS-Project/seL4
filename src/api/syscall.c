@@ -11,6 +11,9 @@
 #include <benchmark/benchmark_track.h>
 #include <benchmark/benchmark_utilisation.h>
 #include <api/syscall.h>
+
+/* Ferrix: non-blocking debug UART input (plat/pc99/machine/io.c) */
+bool_t kernel_tryGetDebugChar(unsigned char *c);
 #include <api/failures.h>
 #include <api/faults.h>
 #include <kernel/cspace.h>
@@ -99,6 +102,18 @@ exception_t handleUnknownSyscall(word_t w)
 #ifdef CONFIG_PRINTING
     if (w == SysDebugPutChar) {
         kernel_putchar(getRegister(NODE_STATE(ksCurThread), capRegister));
+        return EXCEPTION_NONE;
+    }
+    if (w == SysDebugTryGetChar) {
+        /* Ferrix: non-blocking debug-console input for the POSIX
+         * personality.  capRegister <- byte, or (word_t)-1 if the UART
+         * receive buffer is empty. */
+        unsigned char c;
+        word_t r = -1;
+        if (kernel_tryGetDebugChar(&c)) {
+            r = (word_t)c;
+        }
+        setRegister(NODE_STATE(ksCurThread), capRegister, r);
         return EXCEPTION_NONE;
     }
     if (w == SysDebugDumpScheduler) {
@@ -300,7 +315,16 @@ exception_t handleUserLevelFault(word_t w_a, word_t w_b)
 exception_t handleVMFaultEvent(vm_fault_type_t vm_faultType)
 {
     MCS_DO_IF_BUDGET({
-
+#ifdef CONFIG_PRINTING
+        /* Ferrix debug: dump the faulting thread's key registers so a
+         * personality that declines VMFaults can diagnose them. */
+        printf("VMFault: ip=%p sp=%p rbx=%p badge=%p name=%s\n",
+               (void *)getRegister(NODE_STATE(ksCurThread), FaultIP),
+               (void *)getRegister(NODE_STATE(ksCurThread), RSP),
+               (void *)getRegister(NODE_STATE(ksCurThread), RBX),
+               (void *)0,
+               TCB_PTR_DEBUG_PTR(NODE_STATE(ksCurThread))->tcbName);
+#endif
         exception_t status = handleVMFault(NODE_STATE(ksCurThread), vm_faultType);
         if (status != EXCEPTION_NONE)
         {

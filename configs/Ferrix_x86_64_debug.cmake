@@ -82,3 +82,4 @@ set(KernelOptimisation    "-O1" CACHE STRING "")
 # Dangerous options — still off even in debug
 # -------------------------------------------------------------------------
 set(KernelDangerousCodeInjection OFF CACHE BOOL "")
+

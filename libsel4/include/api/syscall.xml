@@ -103,5 +103,10 @@
             <condition><config var="CONFIG_SET_TLS_BASE_SELF"/></condition>
             <syscall name="SetTLSBase"/>
         </config>
+        <config>
+            <condition><config var="CONFIG_PRINTING"/></condition>
+            <!-- Ferrix: non-blocking debug console input -->
+            <syscall name="DebugTryGetChar"/>
+        </config>
     </debug>
 </syscalls>

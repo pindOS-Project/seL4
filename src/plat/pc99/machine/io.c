@@ -16,7 +16,13 @@ void serial_init(uint16_t port)
 {
     while (!(in8(port + 5) & 0x60)); /* wait until not busy */
 
+#ifdef CONFIG_PRINTING
+    /* Ferrix: keep the receive-data interrupt enabled so the serial IRQ
+     * can wake a userland console reader (see SysDebugTryGetChar). */
+    out8(port + 1, 0x01);
+#else
     out8(port + 1, 0x00); /* disable generating interrupts */
+#endif
     out8(port + 3, 0x80); /* line control register: command: set divisor */
     out8(port,     0x01); /* set low byte of divisor to 0x01 = 115200 baud */
     out8(port + 1, 0x00); /* set high byte of divisor to 0x00 */
@@ -54,5 +60,16 @@ unsigned char kernel_getDebugChar(void)
 {
     while ((in8(x86KSdebugPort + 5) & 1) == 0);
     return in8(x86KSdebugPort);
+}
+
+/* Ferrix: non-blocking poll of the debug UART.  Returns true and fills
+ * *c when a received byte is available. */
+bool_t kernel_tryGetDebugChar(unsigned char *c)
+{
+    if ((in8(x86KSdebugPort + 5) & 1) == 0) {
+        return false;
+    }
+    *c = in8(x86KSdebugPort);
+    return true;
 }
 #endif /* CONFIG_DEBUG_BUILD */

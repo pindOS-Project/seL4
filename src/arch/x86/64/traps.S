@@ -594,6 +594,13 @@ END_FUNC(kernel_exception)
 # the current RFLAGS (after saving) have been masked
 # with IA32_FMASK.
 BEGIN_FUNC(handle_fastsyscall)
+    /* Ferrix: the syscall instruction does not save the user RSP, and the
+     * CR3/LOAD_USER_CONTEXT sequence below destroys it.  Stash it in a
+     * kernel global first (safe at CPL0 on the user's CR3 when the SKIM
+     * window is disabled), then record it in the context's RSP slot after
+     * the register pushes so fault messages and thread switches report and
+     * restore the true stack pointer. */
+    movq    %rsp, x64KSSyscallUserRSP(%rip)
     LOAD_KERNEL_AS(rsp)
     MAYBE_SWAPGS
     LOAD_USER_CONTEXT
@@ -613,6 +620,12 @@ BEGIN_FUNC(handle_fastsyscall)
     push    %rax
     push    %rsi            # save RSI (msgInfo register)
     push    %rdi            # save RDI (capRegister)
+
+    /* Ferrix: write the stashed user RSP into the context's RSP slot
+     * (register index 16; RSP now points at the RDI slot and RAX has
+     * already been pushed, so it may be used as a scratch register). */
+    movq    x64KSSyscallUserRSP(%rip), %rax
+    movq    %rax, (16 * 8)(%rsp)
 
     # switch to kernel stack
     LOAD_KERNEL_STACK
@@ -742,3 +755,13 @@ BEGIN_FUNC(handle_vmexit)
     call    c_handle_vmexit
 END_FUNC(handle_vmexit)
 #endif /* CONFIG_VTX */
+
+/* Ferrix: scratch slot holding the user RSP at fast-syscall entry.
+ * Written by handle_fastsyscall before the kernel clobbers %rsp and
+ * consumed a few instructions later to fill the context's RSP slot.
+ * Single-CPU only. */
+.section .bss
+.align  8
+x64KSSyscallUserRSP:
+    .quad   0
+.section .text

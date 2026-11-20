@@ -84,3 +84,4 @@ set(KernelOptimisation    "-O2"     CACHE STRING "")
 # -------------------------------------------------------------------------
 set(KernelBenchmarks              "none" CACHE STRING "")
 set(KernelDangerousCodeInjection  OFF    CACHE BOOL   "")
+

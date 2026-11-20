@@ -27,3 +27,6 @@ uint32_t in32(uint16_t port);
 void serial_init(uint16_t port);
 #endif
 
+
+/* Ferrix: non-blocking debug UART poll; true if a byte was read. */
+bool_t kernel_tryGetDebugChar(unsigned char *c);

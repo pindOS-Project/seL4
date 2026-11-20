@@ -240,13 +240,15 @@ static inline void NORETURN FORCE_INLINE fastpath_restore(word_t badge, word_t m
             "movq %%rsp, %%rcx\n"
 #else
             "popq %%rcx\n"
+            /* Ferrix: restore the thread's saved RSP (context slot 16,
+             * captured at syscall entry) instead of zeroing %rsp —
+             * POSIX-style userland relies on RSP surviving a syscall. */
+            "movq 8(%%rsp), %%rsp\n"
 #ifdef CONFIG_KERNEL_SKIM_WINDOW
-            "movq (x64KSCurrentUserCR3), %%rsp\n"
-            "movq %%rsp, %%cr3\n"
+            "movq (x64KSCurrentUserCR3), %%rax\n"
+            "movq %%rax, %%cr3\n"
 #endif /* CONFIG_KERNEL_SKIM_WINDOW */
 #endif /* defined(ENABLE_SMP_SUPPORT) && defined(CONFIG_KERNEL_SKIM_WINDOW) */
-            // clear RSP to not leak information to the user
-            "xor %%rsp, %%rsp\n"
             // More register but we can ignore and are done restoring
             // enable interrupt disabled by sysenter
             "sysretq\n"

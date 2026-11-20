@@ -588,16 +588,11 @@ LIBSEL4_INLINE_FUNC void seL4_DebugPutChar(char c)
     x64_sys_send_recv(seL4_SysDebugPutChar, c, &unused0, 0, &unused1, &unused2, &unused3, &unused4, &unused5, 0);
 }
 
-LIBSEL4_INLINE_FUNC void seL4_DebugPutString(char *str)
+/* Ferrix: non-blocking debug console input.  Returns 1 and stores the
+ * received byte in *c when the UART receive buffer holds a byte, else 0. */
+LIBSEL4_INLINE_FUNC int seL4_DebugTryGetChar(char *c)
 {
-    for (char *s = str; *s; s++) {
-        seL4_DebugPutChar(*s);
-    }
-    return;
-}
-
-LIBSEL4_INLINE_FUNC void seL4_DebugDumpScheduler(void)
-{
+    seL4_Word r0 = (seL4_Word)-1;
     seL4_Word unused0 = 0;
     seL4_Word unused1 = 0;
     seL4_Word unused2 = 0;
@@ -605,7 +600,13 @@ LIBSEL4_INLINE_FUNC void seL4_DebugDumpScheduler(void)
     seL4_Word unused4 = 0;
     seL4_Word unused5 = 0;
 
-    x64_sys_send_recv(seL4_SysDebugDumpScheduler, 0, &unused0, 0, &unused1, &unused2, &unused3, &unused4, &unused5, 0);
+    x64_sys_send_recv(seL4_SysDebugTryGetChar, 0, &r0, 0, &unused0, &unused1,
+                      &unused2, &unused3, &unused4, 0);
+    if (r0 != (seL4_Word)-1) {
+        *c = (char)r0;
+        return 1;
+    }
+    return 0;
 }
 #endif
 

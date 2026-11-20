@@ -55,6 +55,7 @@ set(KernelFPU             "FXSAVE" CACHE STRING "")
 # x86-specific
 # -------------------------------------------------------------------------
 set(KernelX86MicroArch    "generic" CACHE STRING "")
+set(KernelSupportPCID     OFF       CACHE BOOL   "")
 set(KernelFSGSBase        "inst"    CACHE STRING "")
 
 # -------------------------------------------------------------------------
@@ -79,3 +80,4 @@ set(KernelNumDomains      "1"   CACHE STRING "")
 set(KernelOptimisation    "-O1" CACHE STRING "")
 
 set(KernelDangerousCodeInjection OFF CACHE BOOL "")
+

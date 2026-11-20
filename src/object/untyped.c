@@ -201,11 +201,9 @@ exception_t decodeUntypedInvocation(word_t invLabel, word_t length, cte_t *slot,
                        FREE_INDEX_TO_OFFSET(freeIndex);
 
     if ((untypedFreeBytes >> objectSize) < nodeWindow) {
-        userError("Untyped Retype: Insufficient memory "
-                  "(%lu * %lu bytes needed, %lu bytes available).",
-                  (word_t)nodeWindow,
-                  (objectSize >= wordBits ? -1 : (1ul << objectSize)),
-                  (word_t)(untypedFreeBytes));
+        /* Ferrix: error print suppressed — our personality probes
+         * untypeds in a loop and the TCG printf flood makes exec
+         * of large binaries take minutes. */
         current_syscall_error.type = seL4_NotEnoughMemory;
         current_syscall_error.memoryLeft = untypedFreeBytes;
         return EXCEPTION_SYSCALL_ERROR;
