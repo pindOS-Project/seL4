@@ -85,3 +85,11 @@ set(KernelOptimisation    "-O2"     CACHE STRING "")
 set(KernelBenchmarks              "none" CACHE STRING "")
 set(KernelDangerousCodeInjection  OFF    CACHE BOOL   "")
 
+
+# -------------------------------------------------------------------------
+# VGA framebuffer (GRUB multiboot1 VBE -> bootinfo -> burmalda console)
+# -------------------------------------------------------------------------
+set(KernelMultibootGFXMode   "linear" CACHE STRING "")
+set(KernelMultibootGFXWidth  "1024"  CACHE STRING "")
+set(KernelMultibootGFXHeight "768"   CACHE STRING "")
+set(KernelMultibootGFXDepth  "32"    CACHE STRING "")
